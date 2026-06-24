@@ -1,0 +1,40 @@
+services:
+  translate:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: translate-api
+    restart: unless-stopped
+    environment:
+      - LIBRE_URL=http://libre:5000
+    ports:
+      - "4001:8080"        # host:container -> akses API di http://<host>:4001
+    depends_on:
+      - libre
+    networks:
+      - translate-network
+
+  libre:
+    image: libretranslate/libretranslate:latest
+    container_name: libretranslate
+    restart: unless-stopped
+    environment:
+      - LT_LOAD_ONLY=en,id,es,fr,de   # bahasa yang dimuat (hemat RAM/disk)
+      - LT_THREADS=4
+    volumes:
+      - ./libretranslate-data:/home/libretranslate/.local
+    expose:
+      - "5000"             # internal only, tidak di-expose ke publik
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:5000/languages || exit 1"]
+      interval: 30s
+      timeout: 15s
+      retries: 20
+      start_period: 600s   # download model pertama kali bisa lama
+    networks:
+      - translate-network
+
+networks:
+  translate-network:
+    driver: bridge
+    name: translate-network

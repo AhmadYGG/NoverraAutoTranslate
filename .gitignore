@@ -1,0 +1,16 @@
+# LibreTranslate downloaded models / data
+libretranslate-data/
+
+# Go binaries
+backend/server
+*.exe
+*.test
+*.out
+
+# Compiled Pawn
+*.amx
+
+# Editor
+.vscode/
+.idea/
+*.swp
